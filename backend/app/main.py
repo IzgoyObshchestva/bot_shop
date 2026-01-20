@@ -1,6 +1,19 @@
 from fastapi import FastAPI
+from contextlib import asynccontextmanager
 
-app = FastAPI()
+from .db.init_db import init_db, engine
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_db()
+
+    try:
+        yield
+    finally:
+        # ===== SHUTDOWN =====
+        await engine.dispose()
+
+app = FastAPI(lifespan=lifespan)
 
 @app.get('/')
 async def zxc():
